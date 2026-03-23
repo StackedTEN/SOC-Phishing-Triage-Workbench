@@ -1,0 +1,26 @@
+From: "Promotions Team" <promo@deals-n-offers.xyz>
+To: recipient@example.com
+Subject: You've been selected for an exclusive offer!
+Date: Wed, 17 Jan 2024 14:05:33 +0000
+Message-ID: <20240117-promo-5534@deals-n-offers.xyz>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+Authentication-Results: mx.example.com;
+ spf=neutral smtp.mailfrom=deals-n-offers.xyz;
+ dkim=none;
+ dmarc=none
+Received: from unknown-relay.vps-host.top (45.33.32.156)
+        by mx.example.com with SMTP
+Received: from mail-out.deals-n-offers.xyz (45.33.32.156)
+        by unknown-relay.vps-host.top with ESMTP
+Return-Path: <bounce@deals-n-offers.xyz>
+
+<html><body>
+<h2>Congratulations! You have been selected!</h2>
+<p>You are one of our <strong>500 exclusive winners</strong> this month.</p>
+<p>Click below to claim your $500 gift card before this <strong>limited time offer expires tonight</strong>!</p>
+<p><a href="http://bit.ly/claim-prize-xyz123">CLICK HERE TO CLAIM YOUR PRIZE</a></p>
+<p>This offer expires in <strong>2 hours</strong>. Act now!</p>
+<p><a href="http://deals-n-offers.xyz/unsub">Unsubscribe</a></p>
+<p><a href="http://totally-legit-amazon.deals-n-offers.xyz">Amazon Deals</a></p>
+</body></html>

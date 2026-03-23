@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Cases — SOC Phishing Triage Workbench{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="flex between">
+    <div><h1 class="page-title">// Triage Cases</h1><p class="page-sub">{{ total }} case{{ 's' if total != 1 else '' }} total</p></div>
+    <a href="/" class="btn btn-pri">+ New Case</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1.25rem">
+  <div class="card-body" style="padding:.875rem 1.25rem">
+    <div class="flex gap-1 items-center">
+      <span class="text-faint mono" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.06em">Filter:</span>
+      <a href="/cases" class="btn btn-sm {% if not verdict_filter %}btn-pri{% else %}btn-sec{% endif %}">All</a>
+      <a href="/cases?verdict=likely_phishing" class="btn btn-sm {% if verdict_filter=='likely_phishing' %}btn-pri{% else %}btn-sec{% endif %}">🔴 Phishing</a>
+      <a href="/cases?verdict=suspicious" class="btn btn-sm {% if verdict_filter=='suspicious' %}btn-pri{% else %}btn-sec{% endif %}">🟡 Suspicious</a>
+      <a href="/cases?verdict=low_concern" class="btn btn-sm {% if verdict_filter=='low_concern' %}btn-pri{% else %}btn-sec{% endif %}">🟢 Low Concern</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+{% if cases %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Case ID</th><th>Timestamp</th><th>Source</th><th>From</th><th>Subject</th><th>Score</th><th>Verdict</th></tr></thead>
+  <tbody>
+  {% for item in cases %}{% set c=item.obj %}
+  <tr onclick="location='/cases/{{ c.case_id }}'" style="cursor:pointer">
+    <td><span class="mono text-accent" style="font-size:.78rem">{{ c.case_id }}</span></td>
+    <td><span class="mono text-faint" style="font-size:.75rem">{{ c.ingest_timestamp.strftime('%Y-%m-%d %H:%M') }}</span></td>
+    <td><span class="badge {% if c.source_type=='upload' %}badge-blue{% else %}badge-gray{% endif %}">{{ c.source_type }}</span></td>
+    <td><span style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-family:var(--mono);font-size:.78rem;color:var(--text-dim)">{{ c.parsed_from or '—' }}</span></td>
+    <td><span style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-size:.825rem">{{ c.parsed_subject or '—' }}</span></td>
+    <td><span class="mono" style="color:{% if c.score>=50 %}var(--red){% elif c.score>=20 %}var(--amber){% else %}var(--green){% endif %}">{{ c.score }}</span></td>
+    <td><span class="badge {{ item.badge_class }}">{{ c.verdict.replace('_',' ') }}</span></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if total_pages > 1 %}
+<div style="padding:1rem 1.25rem;border-top:1px solid var(--border)">
+  <div class="flex gap-1 items-center">
+    <a href="?page={{ page-1 }}{% if verdict_filter %}&verdict={{ verdict_filter }}{% endif %}" class="page-btn {% if page<=1 %}disabled{% endif %}">← Prev</a>
+    {% for p in range(1, total_pages+1) %}
+      {% if p==page %}<span class="page-btn active">{{ p }}</span>
+      {% elif p<=3 or p>=total_pages-2 or (p>=page-1 and p<=page+1) %}<a href="?page={{ p }}{% if verdict_filter %}&verdict={{ verdict_filter }}{% endif %}" class="page-btn">{{ p }}</a>
+      {% elif p==4 or p==total_pages-3 %}<span class="text-faint" style="padding:.35rem .2rem;font-size:.75rem">…</span>{% endif %}
+    {% endfor %}
+    <a href="?page={{ page+1 }}{% if verdict_filter %}&verdict={{ verdict_filter }}{% endif %}" class="page-btn {% if page>=total_pages %}disabled{% endif %}">Next →</a>
+  </div>
+</div>
+{% endif %}
+{% else %}
+<div class="empty-state"><div class="empty-icon">📭</div><p>No cases yet. <a href="/" style="color:var(--accent-2)">Submit an email</a> to begin triage.</p></div>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Error {{ status_code }}{% endblock %}
+{% block content %}
+<div style="text-align:center;padding:4rem 2rem">
+  <div style="font-family:var(--mono);font-size:4rem;font-weight:700;color:var(--border)">{{ status_code }}</div>
+  <h1 style="font-family:var(--mono);font-size:1.1rem;color:var(--text);margin:.75rem 0 .5rem">{{ message }}</h1>
+  <p style="color:var(--text-faint);font-size:.875rem;margin-bottom:1.5rem">If this persists, check application logs.</p>
+  <a href="/" class="btn btn-pri">← Back to Intake</a>
+</div>
+{% endblock %}

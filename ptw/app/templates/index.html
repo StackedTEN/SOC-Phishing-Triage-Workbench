@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Intake — SOC Phishing Triage Workbench{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="flex between">
+    <div>
+      <h1 class="page-title">// Email Intake</h1>
+      <p class="page-sub">Submit a suspicious email for phishing triage and risk scoring.</p>
+    </div>
+    <a href="/cases" class="btn btn-sec">View All Cases →</a>
+  </div>
+</div>
+
+<div class="intake-grid">
+  <!-- Upload card -->
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Upload .eml File</span><span class="badge badge-blue">Recommended</span></div>
+    <div class="card-body">
+      <form action="/cases/upload-email" method="post" enctype="multipart/form-data" id="upload-form">
+        <div class="form-group">
+          <label class="form-label">Email File <span class="form-hint">(.eml, max 5 MB)</span></label>
+          <div class="dropzone" id="dz">
+            <input type="file" name="email_file" accept=".eml" required id="eml-inp">
+            <div class="dz-icon">📨</div>
+            <div class="dz-label">Drop .eml file here or click to browse</div>
+            <div class="dz-hint">Max 5 MB · .eml only</div>
+            <div class="dz-fname" id="fname" style="display:none"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Detached Attachments
+            <span class="form-hint">(optional — hashed &amp; analyzed, never executed)</span>
+          </label>
+          <div class="att-upload-zone" id="att-zone">
+            <input type="file" name="attachments" multiple id="att-inp"
+                   style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%">
+            <div style="font-size:1.25rem;margin-bottom:.4rem;color:var(--text-faint)">📎</div>
+            <div class="dz-label">Drop attachment files or click to browse</div>
+            <div class="dz-hint">Max 5 files · 10 MB each · cryptographic hashes &amp; extension analysis only</div>
+          </div>
+          <div id="att-list" class="att-list"></div>
+        </div>
+
+        <button type="submit" class="btn btn-pri" style="width:100%" id="upload-btn">
+          <span class="spinner-wrap" id="spin" style="display:none"><span class="spinner"></span> Processing…</span>
+          <span id="btn-txt">Analyze Email →</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Paste card -->
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Paste Raw Content</span></div>
+    <div class="card-body">
+      <form action="/cases/submit-raw" method="post" enctype="multipart/form-data">
+        <div class="tabs" id="paste-tabs">
+          <button type="button" class="tab-btn active" data-tab="full">Full Email</button>
+          <button type="button" class="tab-btn" data-tab="split">Headers + Body</button>
+        </div>
+        <div class="tab-pane active" id="tab-full">
+          <div class="form-group">
+            <label class="form-label">Complete Raw Email</label>
+            <textarea name="raw_full" class="form-ctrl" rows="9"
+              placeholder="Paste complete raw email (headers through body)…"></textarea>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-split">
+          <div class="form-group">
+            <label class="form-label">Raw Headers</label>
+            <textarea name="raw_headers" class="form-ctrl" rows="4"
+              placeholder="From: attacker@evil.com&#10;To: victim@corp.com&#10;Authentication-Results: spf=fail…"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Body Content</label>
+            <textarea name="raw_body" class="form-ctrl" rows="4"
+              placeholder="Verify your account credentials immediately…"></textarea>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Detached Attachments
+            <span class="form-hint">(optional)</span>
+          </label>
+          <div class="att-upload-zone" style="position:relative">
+            <input type="file" name="attachments" multiple
+                   style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%">
+            <div style="font-size:1.25rem;margin-bottom:.4rem;color:var(--text-faint)">📎</div>
+            <div class="dz-label">Drop attachment files or click to browse</div>
+            <div class="dz-hint">Max 5 files · 10 MB each · hashed only, never opened</div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-pri" style="width:100%">Analyze Content →</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="notice notice-info">
+  <strong>How it works:</strong>
+  Emails are parsed for headers, authentication results (SPF/DKIM/DMARC), URLs, and attachments.
+  A deterministic rule engine evaluates 20+ phishing indicators to produce a transparent risk score.
+  Detached attachments are hashed and extension-analyzed — they are never executed or stored for detonation.
+  All analysis is local — no external lookups occur unless you explicitly enable enrichment.
+</div>
+
+<style>
+.att-upload-zone{
+  border:2px dashed var(--border);border-radius:var(--radius);
+  padding:1rem 1.5rem;text-align:center;cursor:pointer;
+  transition:all .2s;position:relative;
+}
+.att-upload-zone:hover{border-color:var(--accent);background:rgba(59,130,246,.04)}
+.att-list{margin-top:.5rem;display:flex;flex-direction:column;gap:.25rem}
+.att-item{
+  font-family:var(--mono);font-size:.75rem;color:var(--text-dim);
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+  padding:.3rem .65rem;display:flex;align-items:center;gap:.5rem;
+}
+.att-item-icon{color:var(--text-faint)}
+</style>
+
+<script>
+const dz=document.getElementById('dz'),inp=document.getElementById('eml-inp'),fname=document.getElementById('fname');
+inp.addEventListener('change',()=>{if(inp.files[0]){fname.textContent='📎 '+inp.files[0].name;fname.style.display='block';}});
+['dragover','dragenter'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('drag-over');}));
+['dragleave','dragend','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('drag-over');}));
+dz.addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;fname.textContent='📎 '+f.name;fname.style.display='block';}});
+
+// Attachment file list display
+const attInp=document.getElementById('att-inp');
+const attList=document.getElementById('att-list');
+if(attInp&&attList){
+  attInp.addEventListener('change',()=>{
+    attList.innerHTML='';
+    if(attInp.files.length>5){
+      attList.innerHTML='<span style="color:var(--red);font-size:.78rem">Max 5 files allowed.</span>';
+      return;
+    }
+    Array.from(attInp.files).forEach(f=>{
+      const item=document.createElement('div');
+      item.className='att-item';
+      const mb=(f.size/1024/1024).toFixed(2);
+      item.innerHTML=`<span class="att-item-icon">📄</span><span>${f.name}</span><span style="margin-left:auto;color:var(--text-faint)">${mb} MB</span>`;
+      attList.appendChild(item);
+    });
+  });
+}
+
+document.getElementById('upload-form').addEventListener('submit',()=>{
+  document.getElementById('spin').style.display='inline-flex';
+  document.getElementById('btn-txt').style.display='none';
+  document.getElementById('upload-btn').disabled=true;
+});
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+}));
+</script>
+{% endblock %}

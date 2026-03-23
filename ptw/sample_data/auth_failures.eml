@@ -1,0 +1,30 @@
+From: "Microsoft Account Team" <account-security@microsoft-alerts.gq>
+To: user@victim.org
+Subject: Action Required: Sign-in attempt from unknown location
+Date: Mon, 22 Jan 2024 03:17:44 +0000
+Message-ID: <msft-alert-20240122@microsoft-alerts.gq>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+Authentication-Results: mx.victim.org;
+ spf=fail smtp.mailfrom=microsoft-alerts.gq;
+ dkim=fail header.d=microsoft-alerts.gq;
+ dmarc=fail header.from=microsoft-alerts.gq
+Received: from suspicious-vps.gq (91.108.4.100)
+        by mx.victim.org with SMTP
+Received: from mail-relay-1.darknet.cf (91.108.4.99)
+        by suspicious-vps.gq with ESMTP
+Received: from origin.malicious.top (91.108.4.98)
+        by mail-relay-1.darknet.cf with SMTP
+Return-Path: <no-reply@microsoft-alerts.gq>
+
+<html><body>
+<div style="border:2px solid #0078d4;padding:20px;max-width:600px;margin:auto">
+<h2 style="color:#0078d4">Microsoft Account Security Alert</h2>
+<p>We detected an unusual sign-in to your Microsoft account.</p>
+<p>Location: Russia | Device: Unknown Windows Device | Time: 03:14 AM UTC</p>
+<p>If this wasn't you, <strong>verify your identity immediately</strong>:</p>
+<p><a href="http://microsoft-account-verify.gq/secure?ref=user@victim.org">
+  Secure My Account - microsoft.com/security
+</a></p>
+<p>If you don't confirm within 12 hours your account will be locked.</p>
+</div></body></html>

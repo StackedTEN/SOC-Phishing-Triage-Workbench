@@ -1,0 +1,34 @@
+From: "HR Department" <hr@legitcorp.com>
+Reply-To: hr-replies@totally-different-domain.net
+To: employee@legitcorp.com
+Subject: Important: Updated Direct Deposit Information Required
+Date: Fri, 19 Jan 2024 10:15:00 -0600
+Message-ID: <hr-update-2024@legitcorp.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Authentication-Results: mx.legitcorp.com;
+ spf=pass smtp.mailfrom=legitcorp.com;
+ dkim=pass header.d=legitcorp.com;
+ dmarc=pass header.from=legitcorp.com
+Received: from mail.legitcorp.com (198.51.100.22)
+        by mx.legitcorp.com with ESMTPS
+Return-Path: <hr@totally-different-domain.net>
+
+Dear Employee,
+
+As part of our annual payroll system update, we require all employees to
+confirm their direct deposit banking information before January 31st.
+
+Please reply to this email with your:
+- Bank name
+- Account number
+- Routing number
+
+This is mandatory for all employees. Failure to respond may result in a
+delay or suspension of your next paycheck.
+
+Please respond within 48 hours.
+
+Best regards,
+HR Administration
+Legit Corporation

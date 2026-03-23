@@ -1,0 +1,31 @@
+From: Sarah Chen <sarah.chen@acmecorp.com>
+To: john.doe@acmecorp.com
+Subject: Q3 Budget Review - Action Required by Friday
+Date: Mon, 15 Jan 2024 09:22:14 -0500
+Message-ID: <CABnXq7s2024Q3@mail.acmecorp.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=acmecorp.com; s=mail2024;
+ h=from:to:subject:date; bh=abc123==; b=XYZsig==
+Authentication-Results: mx.acmecorp.com;
+ spf=pass smtp.mailfrom=acmecorp.com;
+ dkim=pass header.d=acmecorp.com;
+ dmarc=pass header.from=acmecorp.com
+Received: from mail.acmecorp.com (203.0.113.10)
+        by mx.acmecorp.com with ESMTPS for <john.doe@acmecorp.com>
+Return-Path: <sarah.chen@acmecorp.com>
+
+Hi John,
+
+Hope you had a good weekend. I wanted to follow up on the Q3 budget review
+document I sent last Thursday. Finance needs your department's sign-off
+before the 5pm Friday deadline.
+
+Please review and either reply with approval or schedule 30 min to discuss.
+
+The SharePoint link: https://acmecorp.sharepoint.com/sites/finance/Q3-Review-2024
+
+Best,
+Sarah Chen
+Director of Finance | Acme Corporation
+sarah.chen@acmecorp.com | ext. 4421

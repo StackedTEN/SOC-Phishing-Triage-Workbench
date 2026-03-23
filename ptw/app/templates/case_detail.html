@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% block title %}{{ case.case_id }} — Phishing Triage{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="flex between">
+    <div>
+      <div class="flex items-center gap-1" style="margin-bottom:.25rem">
+        <a href="/cases" style="color:var(--text-faint);text-decoration:none;font-family:var(--mono);font-size:.75rem">← Cases</a>
+        <span style="color:var(--border)">|</span>
+        <span class="mono text-accent" style="font-size:.85rem">{{ case.case_id }}</span>
+        <span class="badge {% if case.source_type=='upload' %}badge-blue{% else %}badge-gray{% endif %}">{{ case.source_type }}</span>
+      </div>
+      <h1 class="page-title">{{ case.parsed_subject or '(no subject)' }}</h1>
+      <p class="page-sub">{{ case.ingest_timestamp.strftime('%Y-%m-%d at %H:%M UTC') }}{% if case.original_filename %} · {{ case.original_filename }}{% endif %}</p>
+    </div>
+    <div class="flex gap-1">
+      <a href="/cases/{{ case.case_id }}/enrich" class="btn btn-sec btn-sm">🔎 Threat Intel</a>
+      <a href="/cases/{{ case.case_id }}/export/markdown" class="btn btn-sec btn-sm">↓ Markdown</a>
+      <a href="/cases/{{ case.case_id }}/export/html" class="btn btn-sec btn-sm">↓ HTML</a>
+    </div>
+  </div>
+</div>
+
+<!-- Verdict banner -->
+{% set vc = {'likely_phishing':'red','suspicious':'amber','low_concern':'green'}.get(case.verdict,'gray') %}
+<div class="verdict-banner {{ vc }}">
+  <div style="text-align:center;min-width:4rem">
+    <div class="verdict-score">{{ case.score }}</div>
+    <div class="mono" style="font-size:.65rem;color:var(--text-faint)">/100</div>
+  </div>
+  <div style="flex:1">
+    <div class="verdict-label">{{ verdict_label }}</div>
+    <div style="margin:.35rem 0">
+      <div class="score-bar"><div class="score-bar-fill {{ vc }}" style="width:{{ case.score }}%"></div></div>
+    </div>
+    <div class="verdict-desc">
+      {% if case.verdict=='likely_phishing' %}High-confidence phishing indicators detected. Immediate action recommended.
+      {% elif case.verdict=='suspicious' %}Multiple risk signals present. Analyst review required before delivery.
+      {% else %}Low phishing risk. Routine verification recommended.{% endif %}
+    </div>
+  </div>
+  <div style="text-align:right">
+    <div class="mono" style="font-size:.7rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em">Findings</div>
+    <div style="font-size:1.5rem;font-weight:700">{{ case.findings|length }}</div>
+    <div class="mono" style="font-size:.65rem;color:var(--text-faint);margin-top:.15rem">rules triggered</div>
+  </div>
+</div>
+
+<div class="detail-grid">
+<!-- Metadata + Auth -->
+<div>
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-hdr"><span class="card-title">Email Metadata</span></div>
+    <div class="meta-grid">
+      <span class="meta-key">From</span><span class="meta-val">{{ case.parsed_from or '—' }}</span>
+      <span class="meta-key">Reply-To</span><span class="meta-val">{{ case.parsed_reply_to or '—' }}</span>
+      <span class="meta-key">Return-Path</span><span class="meta-val">{{ case.parsed_return_path or '—' }}</span>
+      <span class="meta-key">To</span><span class="meta-val">{{ case.parsed_to or '—' }}</span>
+      {% if case.parsed_cc %}<span class="meta-key">Cc</span><span class="meta-val">{{ case.parsed_cc }}</span>{% endif %}
+      <span class="meta-key">Subject</span><span class="meta-val" style="font-weight:500;color:var(--text)">{{ case.parsed_subject or '—' }}</span>
+      <span class="meta-key">Date</span><span class="meta-val">{{ case.parsed_date or '—' }}</span>
+      <span class="meta-key">Message-ID</span><span class="meta-val" style="font-size:.72rem;word-break:break-all">{{ case.parsed_message_id or '—' }}</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Authentication</span></div>
+    <div class="card-body">
+      {% macro auth_row(label, result) %}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid rgba(42,58,85,.4)">
+        <span class="mono" style="font-size:.8rem;font-weight:600;color:var(--text-dim)">{{ label }}</span>
+        {% if result=='pass' %}<span class="auth-pass">✓ PASS</span>
+        {% elif result in ['fail','hardfail'] %}<span class="auth-fail">✗ FAIL</span>
+        {% elif result %}<span class="auth-soft">~ {{ result.upper() }}</span>
+        {% else %}<span class="auth-none">MISSING</span>{% endif %}
+      </div>
+      {% endmacro %}
+      {{ auth_row('SPF', case.spf_result) }}
+      {{ auth_row('DKIM', case.dkim_result) }}
+      {{ auth_row('DMARC', case.dmarc_result) }}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:.6rem 0">
+        <span class="mono" style="font-size:.8rem;font-weight:600;color:var(--text-dim)">DKIM-Signature</span>
+        {% if case.dkim_signature_present %}<span class="auth-pass">✓ PRESENT</span>
+        {% else %}<span class="auth-none">ABSENT</span>{% endif %}
+      </div>
+      <div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border)">
+        <div class="mono" style="font-size:.7rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Received Hops</div>
+        <span class="mono" style="font-size:.8rem;color:var(--text-dim)">{{ case.received_hops|length }} hop{{ 's' if case.received_hops|length != 1 else '' }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Findings -->
+<div>
+  <div class="card">
+    <div class="card-hdr">
+      <span class="card-title">Findings <span class="count-pill">{{ case.findings|length }}</span></span>
+      <div class="flex gap-1">
+        {% set crit = namespace(n=0) %}{% set high = namespace(n=0) %}
+        {% for f in case.findings %}
+          {% if (f.severity if f is mapping else f.get('severity',''))=='critical' %}{% set crit.n = crit.n+1 %}{% endif %}
+          {% if (f.severity if f is mapping else f.get('severity',''))=='high' %}{% set high.n = high.n+1 %}{% endif %}
+        {% endfor %}
+        {% if crit.n %}<span class="badge sev-critical">{{ crit.n }} critical</span>{% endif %}
+        {% if high.n %}<span class="badge sev-high">{{ high.n }} high</span>{% endif %}
+      </div>
+    </div>
+    <div class="card-body">
+      {% if case.findings %}
+        {% for f in case.findings %}
+          {% set sev = f.severity if f is mapping else f.get('severity','info') %}
+          {% set fid = f.finding_id if f is mapping else f.get('finding_id','') %}
+          {% set title = f.title if f is mapping else f.get('title','') %}
+          {% set delta = f.score_delta if f is mapping else f.get('score_delta',0) %}
+          {% set evidence = f.evidence if f is mapping else f.get('evidence','') %}
+          {% set explanation = f.explanation if f is mapping else f.get('explanation','') %}
+          <div class="finding-item" id="fi-{{ loop.index }}">
+            <div class="finding-hdr" onclick="toggleF(this.parentElement)">
+              <span class="badge sev-{{ sev }}" style="min-width:70px;justify-content:center">{{ sev.upper() }}</span>
+              <span class="mono" style="font-size:.7rem;color:var(--text-faint);min-width:160px">{{ fid }}</span>
+              <span style="font-size:.875rem;font-weight:500;flex:1">{{ title }}</span>
+              <span class="mono" style="font-size:.75rem;font-weight:700;color:var(--amber)">+{{ delta }}</span>
+              <span style="color:var(--text-faint);font-size:.8rem;margin-left:.25rem">▸</span>
+            </div>
+            <div class="finding-body">
+              <div class="finding-evidence">{{ evidence }}</div>
+              <div style="font-size:.85rem;color:var(--text-dim);line-height:1.65">{{ explanation }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state"><p>No findings triggered.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Tabs: URLs / Attachments / Body / Hops -->
+<div class="card section">
+  <div class="card-hdr">
+    <div class="tabs" style="border:none;margin:0">
+      <button class="tab-btn active" data-tab="urls">URLs <span class="count-pill">{{ case.urls|length }}</span></button>
+      <button class="tab-btn" data-tab="atts">Attachments <span class="count-pill">{{ case.attachments|length }}</span></button>
+      <button class="tab-btn" data-tab="body">Body Preview</button>
+      <button class="tab-btn" data-tab="hops">Hops <span class="count-pill">{{ case.received_hops|length }}</span></button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="tab-pane active" id="tab-urls">
+      {% if case.urls %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>URL</th><th>Host</th><th>Source</th><th>Display Text</th><th>Flags</th></tr></thead>
+        <tbody>{% for u in case.urls %}
+          {% set url = u.url if u is mapping else u.get('url','') %}
+          {% set host = u.host if u is mapping else u.get('host','') %}
+          {% set src = u.source if u is mapping else u.get('source','') %}
+          {% set disp = u.display_text if u is mapping else u.get('display_text','') %}
+          {% set raw = u.is_raw_ip if u is mapping else u.get('is_raw_ip',False) %}
+          {% set short = u.is_shortened if u is mapping else u.get('is_shortened',False) %}
+          {% set mm = u.has_anchor_mismatch if u is mapping else u.get('has_anchor_mismatch',False) %}
+          <tr>
+            <td class="mono" style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78rem" title="{{ url }}">{{ url[:80] }}{% if url|length>80 %}…{% endif %}</td>
+            <td class="mono" style="font-size:.78rem">{{ host }}</td>
+            <td><span class="badge badge-gray">{{ src }}</span></td>
+            <td style="font-size:.78rem;color:var(--text-dim)">{{ disp[:50] or '—' }}</td>
+            <td>{% if raw %}<span class="flag-tag flag-ip">Raw IP</span>{% endif %}
+                {% if short %}<span class="flag-tag flag-short">Shortened</span>{% endif %}
+                {% if mm %}<span class="flag-tag flag-mm">Mismatch</span>{% endif %}</td>
+          </tr>{% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}<div class="empty-state"><div class="empty-icon">🔗</div><p>No URLs extracted.</p></div>{% endif %}
+    </div>
+
+    <div class="tab-pane" id="tab-atts">
+      {% if case.attachments %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Filename</th><th>Content Type</th><th>Size</th><th>SHA256</th><th>Flags</th></tr></thead>
+        <tbody>{% for a in case.attachments %}
+          {% set fn = a.filename if a is mapping else a.get('filename','') %}
+          {% set ct = a.content_type if a is mapping else a.get('content_type','') %}
+          {% set sz = a.size_bytes if a is mapping else a.get('size_bytes',0) %}
+          {% set hashes = a.hashes if a is mapping else a.get('hashes',{}) %}
+          {% set sha = hashes.get('sha256','') %}
+          {% set exe = a.is_executable if a is mapping else a.get('is_executable',False) %}
+          {% set mac = a.is_macro_enabled if a is mapping else a.get('is_macro_enabled',False) %}
+          {% set arc = a.is_archive if a is mapping else a.get('is_archive',False) %}
+          <tr>
+            <td class="mono" style="font-size:.78rem">{{ fn }}</td>
+            <td style="font-size:.78rem;color:var(--text-dim)">{{ ct }}</td>
+            <td class="mono" style="font-size:.78rem">{{ '{:,}'.format(sz) }}B</td>
+            <td class="mono" style="font-size:.68rem;color:var(--text-faint)">{{ sha[:20] }}{% if sha %}…{% endif %}</td>
+            <td>{% if exe %}<span class="badge sev-critical">EXECUTABLE</span>{% endif %}
+                {% if mac %}<span class="badge sev-high">MACRO</span>{% endif %}
+                {% if arc %}<span class="badge badge-amber">ARCHIVE</span>{% endif %}
+                {% if not exe and not mac and not arc %}<span class="text-faint" style="font-size:.78rem">—</span>{% endif %}</td>
+          </tr>{% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}<div class="empty-state"><div class="empty-icon">📎</div><p>No attachments.</p></div>{% endif %}
+    </div>
+
+    <div class="tab-pane" id="tab-body">
+      {% if case.body_html_sanitized %}
+        <div class="notice notice-warn" style="margin-bottom:.75rem;font-size:.78rem">⚠ HTML preview — scripts stripped, links deactivated.</div>
+        <div class="html-preview">{{ case.body_html_sanitized|safe }}</div>
+      {% elif case.body_text_preview %}
+        <pre class="body-preview">{{ case.body_text_preview }}</pre>
+      {% else %}<div class="empty-state"><div class="empty-icon">📄</div><p>No body content.</p></div>{% endif %}
+    </div>
+
+    <div class="tab-pane" id="tab-hops">
+      {% if case.received_hops %}
+        <div style="display:flex;flex-direction:column;gap:.5rem">
+          {% for hop in case.received_hops %}
+          <div style="display:flex;gap:.75rem;align-items:flex-start">
+            <span class="mono" style="font-size:.7rem;color:var(--text-faint);background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:.2rem .45rem;min-width:28px;text-align:center">{{ loop.index }}</span>
+            <pre style="font-family:var(--mono);font-size:.72rem;color:var(--text-dim);white-space:pre-wrap;word-break:break-all;flex:1;line-height:1.55">{{ hop[:300] }}</pre>
+          </div>{% endfor %}
+        </div>
+      {% else %}<div class="empty-state"><div class="empty-icon">🔀</div><p>No Received headers.</p></div>{% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Analyst notes -->
+<div class="card section" id="notes">
+  <div class="card-hdr"><span class="card-title">Analyst Notes</span></div>
+  <div class="card-body">
+    <form action="/cases/{{ case.case_id }}/notes" method="post">
+      <div class="form-group">
+        <textarea name="notes" class="notes-ta" placeholder="Add investigation notes, disposition decisions, IOCs, escalation details…">{{ case.analyst_notes or '' }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-sec btn-sm">Save Notes</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function toggleF(el){el.classList.toggle('open');const a=el.querySelector('.finding-hdr span:last-child');if(a)a.textContent=el.classList.contains('open')?'▾':'▸';}
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>{
+  b.closest('.card').querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+  b.closest('.card').querySelectorAll('.tab-pane').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const p=document.getElementById('tab-'+b.dataset.tab);if(p)p.classList.add('active');
+}));
+document.querySelectorAll('.finding-item').forEach(el=>{
+  const b=el.querySelector('.badge');
+  if(b&&(b.textContent.includes('CRITICAL')||b.textContent.includes('HIGH'))){
+    el.classList.add('open');const a=el.querySelector('.finding-hdr span:last-child');if(a)a.textContent='▾';
+  }
+});
+</script>
+{% endblock %}

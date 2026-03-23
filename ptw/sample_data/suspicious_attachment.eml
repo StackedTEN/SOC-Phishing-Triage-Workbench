@@ -1,0 +1,46 @@
+From: "Accounting" <billing@invoice-services.top>
+To: accounts@targetco.com
+Subject: Invoice #INV-2024-88421 - Payment Overdue - Final Notice
+Date: Tue, 23 Jan 2024 14:30:00 +0000
+Message-ID: <inv-88421@invoice-services.top>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="boundary-inv88421"
+Authentication-Results: mx.targetco.com;
+ spf=softfail smtp.mailfrom=invoice-services.top;
+ dkim=none;
+ dmarc=none
+Received: from mail.invoice-services.top (185.220.101.15)
+        by mx.targetco.com with SMTP
+Return-Path: <billing@invoice-services.top>
+
+--boundary-inv88421
+Content-Type: text/plain; charset=utf-8
+
+Dear Accounts Payable,
+
+Please find attached the overdue invoice for services rendered in December 2023.
+Payment was due January 15th. Your account is now 8 days past due.
+
+FINAL NOTICE: If payment is not received within 24 hours this matter will be
+escalated to our collections department.
+
+Invoice Total: $4,872.50
+Invoice Number: INV-2024-88421
+
+Please open the attached document and remit payment immediately.
+
+--boundary-inv88421
+Content-Type: application/vnd.ms-excel.sheet.macroenabled.12
+Content-Disposition: attachment; filename="Invoice_88421_URGENT_OPEN.xlsm"
+Content-Transfer-Encoding: base64
+
+UEsDBAoAAAAAAA==
+
+--boundary-inv88421
+Content-Type: application/zip
+Content-Disposition: attachment; filename="Invoice_Payment_Details.zip"
+Content-Transfer-Encoding: base64
+
+UEsDBAoAAAAAAA==
+
+--boundary-inv88421--
